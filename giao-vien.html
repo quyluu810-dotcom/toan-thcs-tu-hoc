@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng theo dõi lớp – Toán THCS Tự học</title>
+<link rel="manifest" href="giao-vien.webmanifest">
+<meta name="theme-color" content="#1f3c88">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Theo dõi lớp">
+<link rel="apple-touch-icon" href="gv-apple-touch-icon.png">
+<link rel="icon" type="image/png" href="gv-favicon.png">
+
+<meta name="claude:search" content="Bảng theo dõi tiến độ cả lớp cho giáo viên: dán mã tiến độ học sinh gửi qua Zalo, xem chuyên cần, bản đồ lỗ hổng kiến thức của lớp, lỗi sai phổ biến, điểm thi thử vào 10, sao chép sang Excel.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* VOICE practical, for a homeroom teacher scanning a whole class quickly
+   IDEA the teacher's mark book (sổ điểm) next to the students' notebooks
+   COLOUR same notebook palette as the student app: pen blue, red for gaps, green for mastered, amber for shaky
+   TYPE Be Vietnam Pro 800 + 400 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1322);--paper:light-dark(#fbfcff,#121a2d);--grid:light-dark(#e3ebfa,#1b2540);--ink:light-dark(#152033,#e6ebf5);--mut:light-dark(#5b6678,#9aa6bd);--blue:light-dark(#1f3c88,#8fb0ff);--band:#1f3c88;--red:light-dark(#d62839,#ff6b78);--green:light-dark(#1f9d55,#4fd18b);--amber:light-dark(#c98a00,#f2c14e);--line:light-dark(#cdd6e6,#2b3756)}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:max(4vw,16px)}
+.top{background:var(--band);color:#fff}.top .wrap{padding-block:16px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.top b{font-size:20px}.top span{opacity:.85;font-size:14px}
+.paper{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;border-bottom:1px solid var(--line)}
+.hero{padding-block:clamp(20px,3vw,34px) 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:20px 32px;align-items:start}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(28px,4vw,42px);color:var(--blue)}
+.hero p{color:var(--mut);margin:8px 0 0}
+.hero ol{margin:8px 0 0;padding-left:20px;color:var(--mut);font-size:15px}
+.imp{background:var(--bg);border:2px solid var(--blue);border-radius:16px;padding:16px}
+.imp h2{font-size:18px;color:var(--blue);margin-bottom:6px}
+.imp textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.go{background:var(--red);color:#fff;border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:800;box-shadow:0 3px 0 color-mix(in srgb,var(--red) 60%,#000)}
+.btn2{border:2px solid var(--blue);color:var(--blue);background:transparent;border-radius:10px;min-height:44px;padding:0 14px;font-weight:600}
+.btn2.sm{min-height:32px;padding:0 8px;font-size:13px}
+.btn2.danger{border-color:var(--red);color:var(--red)}
+.fileb{position:relative;overflow:hidden}.fileb input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#msg{font-size:14px;margin-top:8px}#msg.ok{color:var(--green)}#msg.err{color:var(--red)}
+section.blk{padding-block:22px 6px}
+section.blk h2{font-size:22px;color:var(--blue);margin-bottom:4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+.filt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:14px;border-bottom:1px solid var(--line)}
+.filt select{font:inherit;min-height:40px;border:2px solid var(--blue);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--paper);font-size:14px;color:var(--mut)}
+.cards b{display:block;font-size:30px;color:var(--ink);line-height:1.15;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th,.t td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.t th{background:var(--paper);font-weight:700;position:sticky;top:0;cursor:pointer;user-select:none}
+.t th[aria-sort=ascending]::after{content:" ▲";font-size:10px}.t th[aria-sort=descending]::after{content:" ▼";font-size:10px}
+.t td.n{text-align:right;font-variant-numeric:tabular-nums}
+.t tr:hover td{background:color-mix(in srgb,var(--blue) 5%,var(--bg))}
+.pill{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700;margin-right:4px}
+.pill.r{background:color-mix(in srgb,var(--red) 15%,var(--bg));color:var(--red)}.pill.a{background:color-mix(in srgb,var(--amber) 18%,var(--bg));color:var(--amber)}.pill.g{background:color-mix(in srgb,var(--green) 15%,var(--bg));color:var(--green)}
+.mini{display:inline-flex;height:10px;width:90px;border-radius:99px;overflow:hidden;background:var(--line);vertical-align:middle}
+.mini i{display:block;height:100%}.mini .o{background:var(--green)}.mini .m{background:var(--amber)}.mini .g{background:var(--red)}
+.spark{display:inline-flex;gap:1px;align-items:flex-end;height:20px;vertical-align:middle}.spark i{width:5px;background:var(--blue);border-radius:1px;display:block}
+.hm td,.hm th{padding:0;border:0}
+.hm{border-collapse:separate;border-spacing:2px;font-size:12px}
+.hm th.nm{text-align:right;padding-right:8px;white-space:nowrap;font-weight:600;position:sticky;left:0;background:var(--bg)}
+.hm th.sk{font-weight:600;color:var(--mut);height:24px;width:18px;text-align:center}
+.hm th.gr{color:var(--blue);font-weight:800;text-align:left;padding-left:2px}
+.hm td i{display:block;width:18px;height:18px;border-radius:3px;background:var(--line)}
+.hm td i.o{background:var(--green)}.hm td i.m{background:var(--amber)}.hm td i.g{background:var(--red)}.hm td i.x{outline:2px solid var(--blue);outline-offset:-2px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:8px 0}
+.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--line)}
+.leg .o::before{background:var(--green)}.leg .m::before{background:var(--amber)}.leg .g::before{background:var(--red)}.leg .x::before{background:transparent;outline:2px solid var(--blue);outline-offset:-2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--red)}
+.empty{color:var(--mut);padding:18px;text-align:center;white-space:normal!important}
+#gaps td,#errs td{white-space:normal}
+@media(max-width:600px){.t th{position:static}}
+footer{padding-block:24px 40px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><b>Bảng theo dõi lớp</b><span>Toán THCS · Tự học · dành cho giáo viên</span></div></header>
+<section class="paper"><div class="wrap hero">
+  <div>
+    <h1>Tiến độ học tập của cả lớp</h1>
+    <p>Học sinh gửi "mã tiến độ" từ ứng dụng qua Zalo. Thầy cô dán vào đây để xem cả lớp trên một bảng.</p>
+    <ol>
+      <li>Học sinh mở ứng dụng → mục 8 <b>Ôn mỗi ngày</b> → <b>Báo cáo phụ huynh</b> → <b>Tạo và sao chép mã tiến độ</b>.</li>
+      <li>Học sinh dán mã vào Zalo gửi thầy cô (nhắn riêng hoặc trong nhóm lớp).</li>
+      <li>Thầy cô sao chép cả đoạn tin nhắn (nhiều mã một lúc cũng được) và dán vào ô bên phải.</li>
+    </ol>
+  </div>
+  <div class="imp">
+    <h2>Nhập mã tiến độ</h2>
+    <textarea id="inp" placeholder="Dán một hoặc nhiều mã THCS1.… vào đây (dán cả đoạn tin nhắn Zalo cũng được)"></textarea>
+    <div class="acts"><button class="go" id="add">Thêm vào lớp</button><label class="btn2 fileb" style="display:inline-flex;align-items:center">Mở tệp .txt<input type="file" id="file" accept=".txt,text/plain" multiple></label></div>
+    <div id="msg" aria-live="polite"></div>
+  </div>
+</div></section>
+<div class="wrap">
+  <div class="filt"><label for="cls">Lớp:</label><select id="cls"></select><span style="flex:1"></span><button class="btn2" id="copy">Sao chép bảng (dán vào Excel)</button><button class="btn2 danger" id="wipe">Xoá toàn bộ dữ liệu</button></div>
+  <section class="blk"><div class="cards" id="cards"></div></section>
+  <section class="blk"><h2>Danh sách học sinh</h2><p class="sub">Bấm tiêu đề cột để sắp xếp. Số liệu "7 ngày" tính đến lúc học sinh tạo mã.</p><div class="scroll"><table class="t" id="tbl"></table></div></section>
+  <section class="blk"><h2>Bản đồ kiến thức của lớp</h2><p class="sub">Mỗi ô là một phần kiến thức (theo bài chẩn đoán và luyện tập của học sinh). Di chuột vào ô để xem tên.</p><div class="leg"><span class="o">Vững</span><span class="m">Chưa chắc</span><span class="g">Còn hổng</span><span>Chưa kiểm tra</span><span class="x">Đã qua dạng ở mục Luyện tập</span></div><div class="scroll" style="padding:8px"><div id="hm"></div></div></section>
+  <section class="blk two"><div><h2>Lỗ hổng phổ biến của lớp</h2><p class="sub">Nên ưu tiên ôn lại trên lớp các phần có nhiều học sinh hổng.</p><div class="scroll"><table class="t" id="gaps"></table></div></div><div><h2>Lỗi sai hay mắc</h2><p class="sub">Từ mục "Thám tử bắt lỗi sai": những lỗi học sinh chưa nhận ra.</p><div class="scroll"><table class="t" id="errs"></table></div></div></section>
+  <footer>Dữ liệu chỉ lưu trong trình duyệt trên máy này. Mã tiến độ không chứa thông tin nào ngoài tên, lớp và kết quả học trong ứng dụng.</footer>
+</div>
+<script>
+{
+const META={"K":[["6a",6,"Luỹ thừa","Toán 6 tập 1 · Bài 6, tr. 22"],["6b",6,"Thứ tự phép tính","Toán 6 tập 1 · Bài 7, tr. 25"],["6c",6,"Chia hết, số nguyên tố","Toán 6 tập 1 · Bài 9–10, tr. 34"],["6d",6,"ƯCLN, BCNN","Toán 6 tập 1 · Bài 11–12, tr. 44"],["6e",6,"Cộng trừ số nguyên","Toán 6 tập 1 · Bài 14, tr. 62"],["6f",6,"Quy tắc dấu ngoặc","Toán 6 tập 1 · Bài 15, tr. 67"],["6g",6,"Nhân chia số nguyên","Toán 6 tập 1 · Bài 16–17, tr. 70"],["6h",6,"Phân số bằng nhau, rút gọn","Toán 6 tập 2 · Bài 23, tr. 4"],["6i",6,"Cộng trừ phân số","Toán 6 tập 2 · Bài 25, tr. 15"],["6j",6,"Nhân chia phân số","Toán 6 tập 2 · Bài 26, tr. 19"],["6k",6,"Tỉ số phần trăm","Toán 6 tập 2 · Bài 31, tr. 38"],["6l",6,"Chu vi, diện tích","Toán 6 tập 1 · Bài 20, tr. 90"],["6m",6,"Góc và số đo góc","Toán 6 tập 2 · Bài 36–37, tr. 58"],["7a",7,"Phép tính số hữu tỉ","Toán 7 tập 1 · Bài 2, tr. 10"],["7b",7,"Luỹ thừa số hữu tỉ","Toán 7 tập 1 · Bài 3, tr. 16"],["7c",7,"Chuyển vế, tìm x","Toán 7 tập 1 · Bài 4, tr. 20"],["7d",7,"Căn bậc hai số học","Toán 7 tập 1 · Bài 6, tr. 29"],["7e",7,"Tỉ lệ thức, dãy tỉ số bằng nhau","Toán 7 tập 2 · Bài 20–21, tr. 4"],["7f",7,"Đại lượng tỉ lệ thuận, nghịch","Toán 7 tập 2 · Bài 22–23, tr. 11"],["7g",7,"Giá trị biểu thức đại số","Toán 7 tập 2 · Bài 24, tr. 22"],["7h",7,"Cộng trừ đa thức một biến","Toán 7 tập 2 · Bài 25–26, tr. 25"],["7i",7,"Nhân đa thức","Toán 7 tập 2 · Bài 27, tr. 36"],["7j",7,"Góc, đường thẳng song song","Toán 7 tập 1 · Bài 9–10, tr. 46"],["7k",7,"Tổng ba góc tam giác","Toán 7 tập 1 · Bài 12, tr. 60"],["7l",7,"Biến cố, xác suất","Toán 7 tập 2 · Bài 29–30, tr. 47"],["8a",8,"Hằng đẳng thức","Toán 8 tập 1 · Bài 6–8, tr. 29"],["8b",8,"Phân tích đa thức thành nhân tử","Toán 8 tập 1 · Bài 9, tr. 42"],["8c",8,"Định lí Thalès","Toán 8 tập 1 · Bài 15, tr. 76"],["8d",8,"Rút gọn phân thức","Toán 8 tập 2 · Bài 21–22, tr. 4"],["8e",8,"Cộng trừ phân thức","Toán 8 tập 2 · Bài 23, tr. 15"],["8f",8,"Phương trình bậc nhất một ẩn","Toán 8 tập 2 · Bài 25, tr. 27"],["8g",8,"Giải bài toán bằng cách lập phương trình","Toán 8 tập 2 · Bài 26, tr. 33"],["8h",8,"Hàm số bậc nhất, hệ số góc","Toán 8 tập 2 · Bài 27–29, tr. 40"],["8i",8,"Xác suất bằng tỉ số","Toán 8 tập 2 · Bài 30–31, tr. 59"],["8j",8,"Tam giác đồng dạng","Toán 8 tập 2 · Bài 33–34, tr. 78"],["8k",8,"Định lí Pythagore","Toán 8 tập 2 · Bài 35, tr. 93"],["9a",9,"Hệ hai phương trình bậc nhất","Toán 9 tập 1 · Bài 2, tr. 11"],["9b",9,"Phương trình tích, chứa ẩn ở mẫu","Toán 9 tập 1 · Bài 4, tr. 26"],["9c",9,"Bất phương trình bậc nhất","Toán 9 tập 1 · Bài 5–6, tr. 31"],["9d",9,"Căn thức bậc hai","Toán 9 tập 1 · Bài 7–8, tr. 44"],["9e",9,"Rút gọn biểu thức chứa căn","Toán 9 tập 1 · Bài 9, tr. 54"],["9f",9,"Tỉ số lượng giác","Toán 9 tập 1 · Bài 11–12, tr. 66"],["9g",9,"Hàm số y = ax²","Toán 9 tập 2 · Bài 18, tr. 4"],["9h",9,"Phương trình bậc hai","Toán 9 tập 2 · Bài 19, tr. 10"],["9i",9,"Định lí Viète","Toán 9 tập 2 · Bài 20, tr. 21"],["9j",9,"Tần số tương đối","Toán 9 tập 2 · Bài 22–23, tr. 32"],["9k",9,"Xác suất, không gian mẫu","Toán 9 tập 2 · Bài 25–26, tr. 56"],["9l",9,"Góc nội tiếp, tứ giác nội tiếp","Toán 9 tập 2 · Bài 27, 29, tr. 67"]],"B":[["b6b","6b","Cộng trước, nhân sau"],["b6a","6a","Luỹ thừa thành cơ số × số mũ"],["b6f","6f","Bỏ ngoặc có dấu \"−\" chỉ đổi một dấu"],["b6e","6e","Trừ số dương mà cộng chính số đó"],["b6g","6g","Tích ba số âm ra số dương"],["b6i1","6i","Cộng tử với tử, mẫu với mẫu"],["b6i2","6i","Quy đồng chỉ đổi mẫu, quên nhân tử"],["b6j","6j","Chia phân số mà không nghịch đảo"],["b6k","6k","Tăng % tính theo giá cũ"],["b6l","6l","Diện tích hình thoi quên chia đôi"],["b6d","6d","BCNN là tích hai số"],["b7c","7c","Chuyển vế không đổi dấu"],["b7b","7b","Bình phương số âm ra số âm"],["b7d","7d","Tách căn của một tổng"],["b7g","7g","Thay số âm không đặt trong ngoặc"],["b7h","7h","Trừ đa thức chỉ đổi dấu hạng tử đầu"],["b7f","7f","Nhầm tỉ lệ nghịch thành tỉ lệ thuận"],["b7k","7k","Tổng ba góc tam giác là 360°"],["b7e","7e","Nhân chéo sai cặp"],["b7i","7i","Nhân đa thức thiếu hạng tử"],["b7j","7j","Góc trong cùng phía bằng nhau"],["b8a","8a","(A + B)² = A² + B²"],["b8b","8b","Phân tích nhân tử chưa triệt để"],["b8e","8e","Trừ phân thức quên đổi dấu tử"],["b8f","8f","Giải phương trình chuyển vế sai dấu"],["b8k","8k","Nhầm cạnh huyền khi dùng Pythagore"],["b8c","8c","Lập tỉ số Thalès không tương ứng"],["b8h","8h","Hệ số góc là số hạng đứng đầu"],["b8i","8i","Xác suất chia cho phần còn lại"],["b9c","9c","Chia bất phương trình cho số âm không đổi chiều"],["b9d","9d","√(A²) = A, quên trị tuyệt đối"],["b9e","9e","Nhân liên hợp tính sai mẫu"],["b9h","9h","Tính Δ với b âm thiếu ngoặc"],["b9i","9i","Viète: tổng hai nghiệm = b/a"],["b9b","9b","Chia hai vế cho x làm mất nghiệm"],["b9a","9a","Rút ẩn từ phương trình sai dấu"],["b9f","9f","sin = kề/huyền"],["b9k","9k","Coi các tổng xúc xắc đồng khả năng"],["b9l","9l","Góc nội tiếp bằng cung bị chắn"],["b9g","9g","(−m)² = −m² khi thay toạ độ"],["b9j","9j","Tần số tương đối viết thẳng thành %"]]};
+const K=META.K.map(x=>({id:x[0],g:x[1],n:x[2],src:x[3]})),BN={};META.B.forEach(b=>BN[b[0]]={s:b[1],e:b[2]});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='thcs.gv.v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{st:{}}}catch(e){return{st:{}}}};
+let DB=load();const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const ck=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36).slice(0,5)};
+const dec=b=>{b=b.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';return decodeURIComponent(escape(atob(b)))};
+const norm=s=>s.normalize('NFC').trim().replace(/\s+/g,' ');
+const keyOf=r=>norm(r.c).toUpperCase()+'|'+norm(r.n).toLowerCase();
+const parse=txt=>{const out=[],bad=[];const re=/THCS1\.([A-Za-z0-9_-]+)\.([a-z0-9]{1,5})/g;let m;while((m=re.exec(txt))){try{if(ck(m[1])!==m[2])throw 0;const r=JSON.parse(dec(m[1]));if(r.v!==1||typeof r.s!=='string'||!r.n)throw 0;out.push(r)}catch(e){bad.push(m[0].slice(0,24)+'…')}}return{out,bad}};
+const msg=(t,c)=>{const e=document.getElementById('msg');e.textContent=t;e.className=c||''};
+const ingest=txt=>{const{out,bad}=parse(txt);let add=0,upd=0,old=0;out.forEach(r=>{const k=keyOf(r);const cur=DB.st[k];if(!cur){DB.st[k]=r;add++}else if(r.t>cur.t){DB.st[k]=r;upd++}else old++});save();if(!out.length&&!bad.length){msg('Không tìm thấy mã nào. Mã tiến độ bắt đầu bằng "THCS1."','err');return}msg('Thêm '+add+' học sinh, cập nhật '+upd+(old?', bỏ qua '+old+' mã đã có (không mới hơn)':'')+(bad.length?'. '+bad.length+' mã bị lỗi (có thể bị cắt khi sao chép): '+bad.join(', '):'')+'.',bad.length?'err':'ok');fillCls();render()};
+document.getElementById('add').onclick=()=>{const t=document.getElementById('inp');ingest(t.value);t.value=''};
+document.getElementById('file').onchange=async e=>{let all='';for(const f of e.target.files)all+=await f.text()+'\n';ingest(all);e.target.value=''};
+const clsSel=document.getElementById('cls');let cls='';
+const fillCls=()=>{const cs=[...new Set(Object.values(DB.st).map(r=>norm(r.c).toUpperCase()))].sort();if(cls&&!cs.includes(cls))cls='';clsSel.innerHTML='<option value="">Tất cả ('+Object.keys(DB.st).length+' HS)</option>'+cs.map(c=>'<option value="'+esc(c)+'">'+esc(c)+' ('+Object.values(DB.st).filter(r=>norm(r.c).toUpperCase()===c).length+')</option>').join('');clsSel.value=cls};
+clsSel.onchange=()=>{cls=clsSel.value;render()};
+const rows=()=>Object.entries(DB.st).filter(([k,r])=>!cls||norm(r.c).toUpperCase()===cls).map(([k,r])=>{const d7=r.d.slice(-7);const cnt=c=>[...r.s].filter(x=>x===c).length;const ago=Math.floor((Date.now()-r.t)/864e5);const last3=r.d.slice(-3).every(x=>!x);const fl=[];if(ago>7)fl.push(['a','Mã cũ '+ago+' ngày']);if(last3)fl.push(['r','Nghỉ 3 ngày']);if(cnt('g')>=5)fl.push(['r',cnt('g')+' lỗ hổng']);if(d7.filter(x=>x).length>=5)fl.push(['g','Chăm']);return{k,r,name:r.n,c:r.c,ago,days:d7.filter(x=>x).length,q:d7.reduce((a,b)=>a+b,0),st:r.st,o:cnt('o'),m:cnt('m'),g:cnt('g'),ms:[...r.x].filter(x=>x==='1').length,acc:r.r[0]?Math.round(r.r[1]*100/r.r[0]):null,m7:r.m7.length?r.m7[0]:null,fl}});
+let sortK='name',sortD=1;
+const COLS=[['name','Họ tên'],['c','Lớp'],['ago','Cập nhật'],['days','Ngày học /7'],['q','Câu /7'],['st','Chuỗi ôn'],['map','Bản đồ kiến thức'],['ms','Dạng đã qua'],['acc','Đúng khi ôn'],['m7','Thi thử gần nhất'],['fl','Cần chú ý'],['x','']];
+const fm=x=>String(x).replace('.',',');
+const render=()=>{const R=rows();const n=R.length;const act=R.filter(x=>x.days>=4).length,idle=R.filter(x=>x.fl.some(f=>f[1]==='Nghỉ 3 ngày')).length;const m7=R.filter(x=>x.m7!==null);document.getElementById('cards').innerHTML='<div><b>'+n+'</b>học sinh đã gửi mã</div><div><b>'+act+'</b>học ≥ 4/7 ngày</div><div><b>'+idle+'</b>nghỉ 3 ngày gần nhất</div><div><b>'+(m7.length?fm(Math.round(m7.reduce((a,x)=>a+x.m7,0)/m7.length*100)/100):'–')+'</b>điểm thi thử TB'+(m7.length?' ('+m7.length+' HS)':'')+'</div>';
+const sv=x=>sortK==='map'?x.g*100+x.m:sortK==='fl'?x.fl.filter(f=>f[0]!=='g').length:x[sortK];R.sort((a,b)=>{const A=sv(a),B=sv(b);if(A===null)return 1;if(B===null)return -1;return(typeof A==='string'?A.localeCompare(B,'vi'):A-B)*sortD});
+const tb=document.getElementById('tbl');if(!n){tb.innerHTML='<tr><td class="empty">Chưa có dữ liệu. Dán mã tiến độ của học sinh vào ô "Nhập mã tiến độ" phía trên.</td></tr>';document.getElementById('hm').innerHTML='';document.getElementById('gaps').innerHTML='';document.getElementById('errs').innerHTML='';return}
+tb.innerHTML='<thead><tr>'+COLS.map(c=>'<th data-k="'+c[0]+'"'+(c[0]===sortK?' aria-sort="'+(sortD>0?'ascending':'descending')+'"':'')+'>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+R.map(x=>{const mx=Math.max(1,...x.r.d.slice(-14));return'<tr><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.c)+'</td><td>'+(x.ago?x.ago+' ngày trước':'hôm nay')+'</td><td class="n">'+x.days+' <span class="spark" title="14 ngày gần nhất">'+x.r.d.slice(-14).map(v=>'<i style="height:'+(v?Math.max(15,v*100/mx):4)+'%;'+(v?'':'opacity:.25')+'"></i>').join('')+'</span></td><td class="n">'+x.q+'</td><td class="n">'+x.st+'</td><td><span class="mini" title="Vững '+x.o+' · chưa chắc '+x.m+' · hổng '+x.g+'"><i class="o" style="width:'+x.o/48*100+'%"></i><i class="m" style="width:'+x.m/48*100+'%"></i><i class="g" style="width:'+x.g/48*100+'%"></i></span> '+x.o+'/'+x.m+'/'+x.g+'</td><td class="n">'+x.ms+'/48</td><td class="n">'+(x.acc===null?'–':x.acc+'%')+'</td><td class="n">'+(x.m7===null?'–':fm(x.m7))+'</td><td>'+x.fl.map(f=>'<span class="pill '+f[0]+'">'+esc(f[1])+'</span>').join('')+'</td><td><button class="btn2 sm danger" data-del="'+esc(x.k)+'">Xoá</button></td></tr>'}).join('')+'</tbody>';
+/* bản đồ nhiệt */
+const byN=[...R].sort((a,b)=>a.name.localeCompare(b.name,'vi'));let h='<table class="hm"><thead><tr><th></th>';[6,7,8,9].forEach(g=>{const c=K.filter(k=>k.g===g).length;h+='<th class="gr" colspan="'+c+'">Lớp '+g+'</th>'});h+='</tr><tr><th></th>'+K.map((k,i)=>'<th class="sk" title="'+esc('Lớp '+k.g+' · '+k.n)+'">'+(K.filter(q=>q.g===k.g).indexOf(k)+1)+'</th>').join('')+'</tr></thead><tbody>';byN.forEach(x=>{h+='<tr><th class="nm">'+esc(x.name)+'</th>'+K.map((k,i)=>{const c=x.r.s[i];const cl={o:'o',m:'m',g:'g'}[c]||'';return'<td><i class="'+cl+(x.r.x[i]==='1'?' x':'')+'" title="'+esc(x.name+' · Lớp '+k.g+' · '+k.n+': '+({o:'vững',m:'chưa chắc',g:'còn hổng'}[c]||'chưa kiểm tra'))+'"></i></td>'}).join('')+'</tr>'});document.getElementById('hm').innerHTML=h+'</tbody></table>';
+/* lỗ hổng phổ biến */
+const G=K.map((k,i)=>({k,g:R.filter(x=>x.r.s[i]==='g').length,m:R.filter(x=>x.r.s[i]==='m').length})).filter(x=>x.g+x.m>0).sort((a,b)=>b.g-a.g||b.m-a.m).slice(0,12);document.getElementById('gaps').innerHTML=G.length?'<thead><tr><th>Phần kiến thức</th><th>Hổng</th><th>Chưa chắc</th><th></th></tr></thead><tbody>'+G.map(x=>'<tr><td><b>Lớp '+x.k.g+' · '+esc(x.k.n)+'</b><br><small style="color:var(--mut)">'+esc(x.k.src)+'</small></td><td class="n">'+x.g+'</td><td class="n">'+x.m+'</td><td><div class="bar"><i style="width:'+Math.round((x.g+x.m/2)*100/n)+'%"></i></div></td></tr>').join('')+'</tbody>':'<tr><td class="empty">Học sinh chưa làm bài chẩn đoán hoặc chưa có lỗ hổng.</td></tr>';
+const E={};R.forEach(x=>(x.r.m3[2]||[]).forEach(k=>{E[k]=(E[k]||0)+1}));const Es=Object.keys(E).filter(k=>BN[k]).sort((a,b)=>E[b]-E[a]).slice(0,12);document.getElementById('errs').innerHTML=Es.length?'<thead><tr><th>Lỗi sai</th><th>Lớp</th><th>Số HS</th></tr></thead><tbody>'+Es.map(k=>'<tr><td>'+esc(BN[k].e)+'</td><td class="n">'+esc(BN[k].s.slice(0,1))+'</td><td class="n">'+E[k]+'</td></tr>').join('')+'</tbody>':'<tr><td class="empty">Chưa có dữ liệu từ mục "Thám tử bắt lỗi sai".</td></tr>'};
+document.getElementById('tbl').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(th&&th.dataset.k!=='x'){if(sortK===th.dataset.k)sortD=-sortD;else{sortK=th.dataset.k;sortD=1}render();return}const d=e.target.closest('[data-del]');if(d){if(d.dataset.sure){delete DB.st[d.dataset.del];save();fillCls();render()}else{d.dataset.sure=1;d.textContent='Chắc chắn?'}}});
+document.getElementById('wipe').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){DB={st:{}};save();fillCls();render();b.textContent='Xoá toàn bộ dữ liệu';delete b.dataset.sure;msg('Đã xoá toàn bộ dữ liệu trên máy này.','ok')}else{b.dataset.sure=1;b.textContent='Bấm lần nữa để xoá hết'}};
+document.getElementById('copy').onclick=()=>{const R=rows().sort((a,b)=>a.name.localeCompare(b.name,'vi'));const head=['Họ tên','Lớp','Ngày tạo mã','Ngày học/7','Số câu/7','Chuỗi ôn','Vững','Chưa chắc','Hổng','Dạng đã qua','Đúng khi ôn (%)','Thi thử gần nhất','Cần chú ý',...K.map(k=>'L'+k.g+' '+k.n)];const lines=[head.join('\t'),...R.map(x=>[x.name,x.c,new Date(x.r.t).toLocaleDateString('vi-VN'),x.days,x.q,x.st,x.o,x.m,x.g,x.ms,x.acc??'',x.m7===null?'':fm(x.m7),x.fl.map(f=>f[1]).join('; '),...[...x.r.s].map(c=>({o:'Vững',m:'Chưa chắc',g:'Hổng'})[c]||'')].join('\t'))];const txt=lines.join('\n');const done=()=>msg('Đã sao chép '+R.length+' dòng. Mở Excel và nhấn Ctrl+V.','ok');const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){msg('Trình duyệt chặn sao chép.','err')}ta.remove()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fb);else fb()};
+fillCls();render();
+}
+</script>
+<script>if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>

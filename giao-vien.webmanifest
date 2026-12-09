@@ -1,0 +1,19 @@
+{
+  "id": "./giao-vien.html",
+  "name": "Bảng theo dõi lớp – Toán THCS",
+  "short_name": "Theo dõi lớp",
+  "description": "Giáo viên dán mã tiến độ học sinh gửi qua Zalo để theo dõi cả lớp.",
+  "lang": "vi",
+  "start_url": "./giao-vien.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f3c88",
+  "categories": ["education"],
+  "icons": [
+    {"src": "gv-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "gv-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "gv-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "gv-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
