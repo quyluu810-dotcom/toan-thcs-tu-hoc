@@ -41,15 +41,17 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 <style>
 .top{background:var(--band);color:#fff}
 .top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-block:14px}
-.brand{font-weight:800;font-size:20px;letter-spacing:-.01em;white-space:nowrap}
-.brand small{font-weight:400;opacity:.8;font-size:14px;margin-left:6px}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;flex:1}
-.tab{flex:none;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px;display:flex;align-items:center;gap:6px}
-.tab b{font-weight:800}
+.top .wrap{display:block;padding-block:12px 12px}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.01em;line-height:1.2;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:10px}
+.brand small{font-weight:400;opacity:.8;font-size:14px}
+.tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.tab{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:12px;padding:6px 8px;font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;line-height:1.2}
+.tab b{font-weight:800;flex:none;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:13px}
 .tab[aria-current=page]{background:#fff;color:#1f3c88;border-color:#fff}
-.tab.soon{opacity:.7}
-.tab.soon span{font-size:12px;opacity:.85}
-@media(max-width:600px){.tabs{flex:1 1 100%}}
+.tab[aria-current=page] b{background:#1f3c88;color:#fff}
+@media(max-width:900px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.brand{font-size:18px;margin-bottom:8px}.brand small{font-size:12px}.tab{flex-direction:column;gap:3px;font-size:12px;padding:6px 2px;min-height:54px}.tab b{width:20px;height:20px;font-size:12px}}
+@media(max-width:600px){.hero h1,.m2top h1{font-size:26px}.hero p,.m2top p{font-size:15px}.hero,.m2top{padding-block:18px 14px}}
 </style>
 <header class="top">
   <div class="wrap">
@@ -482,7 +484,7 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .lfb ol{margin:6px 0 0;padding-left:22px}
 .okc{color:var(--green)}.noc{color:var(--red)}
 .hbox{background:color-mix(in srgb,var(--amber) 14%,var(--bg));border-radius:10px;padding:8px 12px}
-.hint{position:absolute;top:10px;right:12px;border:0;background:none;color:var(--amber);font-weight:700;font-size:14px;min-height:32px;text-decoration:underline}
+.lq .hint{position:absolute;top:10px;right:12px;border:0;background:none;color:var(--amber);font-weight:700;font-size:14px;min-height:32px;text-decoration:underline}
 .lq.done .hint{display:none}
 .lq .lt{padding-right:56px}
 #m6end{margin-top:14px}
@@ -523,7 +525,7 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .blk:last-child{border-bottom:0}
 .blk h3{font-size:20px;color:var(--blue);margin:10px 0 10px}
 .blk h3 small{display:block;font-size:14px;color:var(--mut);font-weight:400;margin-top:4px}
-.pts{color:var(--red);font-weight:600;font-size:.85em}
+.blk .pts,.tlt .pts{color:var(--red);font-weight:600;font-size:.85em}
 .tnl{padding-left:22px;margin:0;display:grid;gap:14px}
 .tnl .qq{font-size:17px;margin-bottom:6px}
 .tno{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
@@ -913,9 +915,9 @@ const today=()=>{const d=new Date();return d.getDate()+'/'+(d.getMonth()+1)+'/'+
 const MODS=[['lo-hong','Truy tìm lỗ hổng','Bài chẩn đoán lần ngược kiến thức từ lớp 9 về lớp 6.'],['goi-y','Gia sư gợi ý 3 tầng','Khi bí, app gợi ý từng tầng: kiến thức cần dùng, bước đầu tiên, rồi mới đến lời giải.'],['bat-loi','Thám tử bắt lỗi sai','Tìm bước sai trong lời giải có cài sẵn lỗi học sinh hay mắc.'],['luyen-tap','Luyện tập không giới hạn','Mỗi dạng bài tự sinh số mới; đúng liên tiếp 5 câu mới qua dạng.'],['mo-phong','Mô phỏng kéo – thả','Trục số, phân số, đồ thị, định lí Thalès, góc nội tiếp có thể kéo để quan sát.'],['doi-song','Toán trong đời sống','Tiền điện bậc thang, khuyến mãi, lãi suất, đo chiều cao bằng bóng nắng.'],['vao-10','Ôn thi vào 10','Đề theo cấu trúc Lạng Sơn, bấm giờ, phân tích điểm mất theo dạng bài.'],['moi-ngay','Ôn mỗi ngày & báo cáo','5 phút ôn ngắt quãng mỗi ngày, chuỗi ngày học và báo cáo tuần cho phụ huynh.']];
 const tabs=document.getElementById('tabs');
 const READY={'lo-hong':'view-m1','goi-y':'view-m2','bat-loi':'view-m3','luyen-tap':'view-m4','mo-phong':'view-m5','doi-song':'view-m6','vao-10':'view-m7','moi-ngay':'view-m8'};
-tabs.innerHTML=MODS.map((m,i)=>{const r=READY[m[0]];return'<button class="tab'+(r?'':' soon')+'" data-h="'+m[0]+'"><b>'+(i+1)+'</b>'+m[1]+(r?'':' <span>· sắp có</span>')+'</button>'}).join('');
+const SHORT=['Lỗ hổng','Gia sư','Bắt lỗi','Luyện tập','Mô phỏng','Đời sống','Thi vào 10','Mỗi ngày'];tabs.innerHTML=MODS.map((m,i)=>'<button class="tab" data-h="'+m[0]+'" title="'+m[1]+'" aria-label="'+(i+1)+'. '+m[1]+'"><b>'+(i+1)+'</b><span>'+SHORT[i]+'</span></button>').join('');
 const route=()=>{const h=(location.hash||'#lo-hong').slice(1);const m=MODS.find(x=>x[0]===h)||MODS[0];tabs.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.h===m[0]?'page':'false'));const v=READY[m[0]];Object.values(READY).forEach(x=>{document.getElementById(x).style.display=x===v?'':'none'});const sv=document.getElementById('view-soon');sv.classList.toggle('on',!v);if(m[0]==='goi-y'&&window.m2show)window.m2show();if(m[0]==='bat-loi'&&window.m3show)window.m3show();if(m[0]==='luyen-tap'&&window.m4show)window.m4show();if(m[0]==='mo-phong'&&window.m5show)window.m5show();if(m[0]==='doi-song'&&window.m6show)window.m6show();if(m[0]==='vao-10'&&window.m7show)window.m7show();if(m[0]==='moi-ngay'&&window.m8show)window.m8show();document.getElementById('soonT').textContent=m[1];document.getElementById('soonD').textContent=m[2]};
-tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)location.hash=b.dataset.h});
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){if(location.hash==='#'+b.dataset.h)return;location.hash=b.dataset.h;window.scrollTo(0,0)}});
 window.addEventListener('hashchange',route);route();
 
 /* ---------- bản đồ ---------- */
